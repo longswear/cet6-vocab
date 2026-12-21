@@ -634,7 +634,8 @@ select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
 .stat-card.accent .stat-value { color: #fffdf8; }
 .stat-card.accent .stat-icon { background: rgba(255, 253, 248, 0.12); color: #f0c471; }
 .chart-card { margin-top: 16px; }
-.bar-chart { display: flex; align-items: flex-end; gap: 7px; height: 185px; padding-top: 10px; }
+.bar-chart { display: flex; align-items: flex-end; gap: 7px; height: 185px; padding-top: 10px; position: relative; }
+.chart-empty { position: absolute; inset: 0 0 22px; display: grid; place-items: center; text-align: center; color: var(--muted); font-size: 12.5px; line-height: 1.6; pointer-events: none; padding: 0 12px; }
 .bar-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; }
 .bar-stack { width: 100%; max-width: 26px; min-height: 2px; border-radius: 7px 7px 3px 3px; overflow: hidden; display: flex; flex-direction: column-reverse; background: #eeeae0; }
 .bar-new { background: linear-gradient(180deg, #45a088, var(--primary)); min-height: 0; }
@@ -802,6 +803,13 @@ select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
   .toasts { right: 12px; left: 12px; bottom: 14px; align-items: stretch; max-width: none; }
   .toast { text-align: center; }
   .heatmap { min-width: 440px; }
+}
+@media (max-width: 360px) {
+  .sidebar { padding: 6px 4px; }
+  .nav-item { font-size: 9px; padding: 6px 1px; }
+  .nav-item .nav-icon { width: 17px; height: 17px; flex-basis: 17px; }
+  .side-sync { width: 24px; height: 28px; flex-basis: 24px; }
+  .nav-badge { left: calc(50% + 5px); min-width: 14px; padding: 1px 3px; font-size: 8.5px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
@@ -2811,6 +2819,7 @@ function activityChartHTML() {
     days.push({ d, n: log.n, r: log.r, total: log.n + log.r });
   }
   const max = Math.max(1, ...days.map((x) => x.total));
+  const grand = days.reduce((a, x) => a + x.total, 0);
   const cols = days.map((x, i) => {
     const h = x.total ? Math.max(4, Math.round((x.total / max) * 110)) : 2;
     const label = i === 13 ? '今天' : (i % 3 === 0 ? `${Number(x.d.slice(5, 7))}/${Number(x.d.slice(8, 10))}` : '');
@@ -2831,7 +2840,7 @@ function activityChartHTML() {
         <div class="card-sub">按词次统计，包含单词卡、听音选词与中译英</div>
       </div>
     </div>
-    <div class="bar-chart">${cols}</div>
+    <div class="bar-chart">${cols}${grand === 0 ? '<div class="chart-empty">还没有学习记录<br>完成第一组单词卡后，这里会出现柱状图</div>' : ''}</div>
     <div class="chart-legend"><span><i style="background:#0f6b5c"></i>新词</span><span><i style="background:#e4a63a"></i>复习</span><span>柱顶数字为当日总词次</span></div>
   </div>`;
 }
@@ -2848,6 +2857,7 @@ function forecastChartHTML() {
     }
   }
   const max = Math.max(1, ...buckets.map((b) => b.count));
+  const grand = buckets.reduce((a, b) => a + b.count, 0);
   const cols = buckets.map((b, i) => {
     const h = b.count ? Math.max(4, Math.round((b.count / max) * 110)) : 2;
     const label = i === 0 ? '今天' : (i === 1 ? '明天' : `${Number(b.d.slice(5, 7))}/${Number(b.d.slice(8, 10))}`);
@@ -2864,7 +2874,7 @@ function forecastChartHTML() {
         <div class="card-sub">今天一栏包含全部已逾期词</div>
       </div>
     </div>
-    <div class="bar-chart">${cols}</div>
+    <div class="bar-chart">${cols}${grand === 0 ? '<div class="chart-empty">未来 7 天暂时没有到期复习<br>学过的单词会按间隔重复自动排入这里</div>' : ''}</div>
     <div class="forecast-note">预测只统计已经学过的词；未来新学单词产生的复习不包含在内。若某天柱子偏高，可以提前安排复习或当天减少新词量。</div>
   </div>`;
 }
